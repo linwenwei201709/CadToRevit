@@ -10,8 +10,18 @@ using CadToRevit.Services.Topology;
 
 namespace CadToRevit.Services
 {
+    /// <summary>
+    /// 墙识别核心入口：
+    /// 1) 按图层筛选线段
+    /// 2) 双线/单线识别中心线
+    /// 3) 拓扑修复与合并
+    /// 4) 输出可创建墙的中心线结果
+    /// </summary>
     public static class WallRecognitionEngine
     {
+        /// <summary>
+        /// 墙识别入口（按图层），不指定图层高级参数。
+        /// </summary>
         public static WallRecognitionResult RecognizeWalls(
             List<CadSegment> segments,
             ISet<string> selectedRawLayers)
@@ -19,6 +29,9 @@ namespace CadToRevit.Services
             return RecognizeWalls(segments, selectedRawLayers, null);
         }
 
+        /// <summary>
+        /// 墙识别入口（按图层），可传入图层高级参数。
+        /// </summary>
         public static WallRecognitionResult RecognizeWalls(
             List<CadSegment> segments,
             ISet<string> selectedRawLayers,
@@ -27,12 +40,17 @@ namespace CadToRevit.Services
             return RecognizeWalls(segments, selectedRawLayers, rowSettings, null);
         }
 
+        /// <summary>
+        /// 墙识别入口（按图层），可传入图层高级参数与期望墙厚。
+        /// 该重载是图层模式的完整入口，其他同名重载最终都会汇总到这里。
+        /// </summary>
         public static WallRecognitionResult RecognizeWalls(
             List<CadSegment> segments,
             ISet<string> selectedRawLayers,
             AdvancedSettingsRow rowSettings,
             double? expectedWidthMm)
         {
+            // 指定图层为空时，退回到语义层（SemanticLayer=WALL）模式。
             if (selectedRawLayers == null || selectedRawLayers.Count == 0)
             {
                 return RecognizeWalls(segments);
@@ -57,9 +75,14 @@ namespace CadToRevit.Services
                 ", SegmentCount=" + filtered.Count +
                 ", RawLayerNameCounts=" + string.Join(", ", rawLayerCounts));
 
+            // 进入统一识别流程（双线 + 单线 + 拓扑修复）。
             return RecognizeFromWallSegments(filtered, rowSettings, expectedWidthMm, selectedRawLayers);
         }
 
+        /// <summary>
+        /// 墙识别入口（语义层模式）：
+        /// 当未指定图层时，仅识别 SemanticLayer = WALL 的线段。
+        /// </summary>
         public static WallRecognitionResult RecognizeWalls(List<CadSegment> segments)
         {
             WallRecognitionResult result = new WallRecognitionResult();
@@ -76,6 +99,9 @@ namespace CadToRevit.Services
             return RecognizeFromWallSegments(wallSegments, null, null, null);
         }
 
+        /// <summary>
+        /// 对输入墙线段执行完整识别流程，返回可创建墙中心线及统计信息。
+        /// </summary>
         private static WallRecognitionResult RecognizeFromWallSegments(
             List<CadSegment> wallSegments,
             AdvancedSettingsRow rowSettings,
@@ -85,6 +111,8 @@ namespace CadToRevit.Services
             WallRecognitionResult result = new WallRecognitionResult();
             WallRecognitionConfig cfg = WallRecognitionConfigProvider.Load();
             WallRecognitionConfigDerived cfgFt = WallRecognitionConfigProvider.LoadDerived(selectedRawLayers);
+
+            // 图层覆盖参数优先于全局识别参数。
             ApplyRowOverrides(cfgFt, rowSettings);
             ApplyJunctureOverrides(cfgFt, rowSettings != null ? rowSettings.Juncture : null);
             wallSegments = (wallSegments ?? new List<CadSegment>())
@@ -147,6 +175,7 @@ namespace CadToRevit.Services
             all.AddRange(stage1.Centerlines);
             all.AddRange(stage2);
 
+            // 先做几何合并，再做拓扑修复（端点聚类、延伸、去重、吸附等）。
             List<WallCenterlineCandidate> merged = MergeCenterlines(all, cfgFt.EndpointMergeTolFt, cfgFt.ParallelAngleTolDeg, cfg.WallThicknessTolMm);
             WallTopologyRefineResult refined = WallTopologyRefiner.Refine(merged, cfgFt);
             result.MergedWalls = merged.Count;
@@ -167,10 +196,14 @@ namespace CadToRevit.Services
             return result;
         }
 
+        /// <summary>
+        /// 应用连接修复参数（Juncture）到拓扑识别配置。
+        /// </summary>
         private static void ApplyJunctureOverrides(
             WallRecognitionConfigDerived cfgFt,
             JunctureSettings juncture)
         {
+            // 连接修复参数（Juncture）映射到拓扑配置。
             if (cfgFt == null || juncture == null)
             {
                 return;
@@ -204,10 +237,14 @@ namespace CadToRevit.Services
             }
         }
 
+        /// <summary>
+        /// 应用图层级高级参数到识别配置（仅在启用图层覆盖时生效）。
+        /// </summary>
         private static void ApplyRowOverrides(
             WallRecognitionConfigDerived cfgFt,
             AdvancedSettingsRow rowSettings)
         {
+            // 仅当“启用图层覆盖”勾选时才应用图层级参数。
             if (cfgFt == null || rowSettings == null || !rowSettings.EnableLayerOverride)
             {
                 return;
@@ -314,13 +351,21 @@ namespace CadToRevit.Services
             }
         }
 
+        /// <summary>
+        /// 毫米转换为英尺。
+        /// </summary>
         private static double MmToFt(double mm)
         {
+            // 毫米转英尺；非法值回退为 0。
             return mm > 0 ? mm / 304.8 : 0.0;
         }
 
+        /// <summary>
+        /// 判断是否为可参与识别的有效直线线段。
+        /// </summary>
         private static bool IsValidLineSegment(CadSegment s)
         {
+            // 仅保留非零长度的有效线段。
             if (s == null || s.P0 == null || s.P1 == null)
             {
                 return false;
@@ -329,12 +374,16 @@ namespace CadToRevit.Services
             return s.P0.DistanceTo(s.P1) > 1e-6;
         }
 
+        /// <summary>
+        /// 基于未参与双线配对的线段构建单线墙候选。
+        /// </summary>
         private static List<WallCenterlineCandidate> BuildSingleLineCandidates(
             List<CadSegment> wallSegments,
             HashSet<int> usedSegmentIds,
             double minWallLengthFt,
             double defaultThicknessMm)
         {
+            // 将未参与双线配对的线段，按单线墙候选补齐。
             List<WallCenterlineCandidate> result = new List<WallCenterlineCandidate>();
             foreach (CadSegment s in wallSegments)
             {
@@ -362,12 +411,16 @@ namespace CadToRevit.Services
             return result;
         }
 
+        /// <summary>
+        /// 合并可连接的中心线，减少碎段并提升创建稳定性。
+        /// </summary>
         private static List<WallCenterlineCandidate> MergeCenterlines(
             List<WallCenterlineCandidate> input,
             double endpointTolFeet,
             double parallelAngleTolDeg,
             double thicknessTolMm)
         {
+            // 迭代合并：方向近似平行 + 共线 + 端点可接触 才允许合并。
             if (input == null || input.Count == 0)
             {
                 return new List<WallCenterlineCandidate>();
@@ -436,8 +489,12 @@ namespace CadToRevit.Services
             return work;
         }
 
+        /// <summary>
+        /// 合并两条中心线时的厚度融合策略。
+        /// </summary>
         private static double MergeThickness(double aMm, double bMm, double lenAFt, double lenBFt, double tolMm)
         {
+            // 厚度接近取平均；差异较大时保留较长墙段的厚度。
             if (Math.Abs(aMm - bMm) <= tolMm)
             {
                 return (aMm + bMm) * 0.5;
@@ -446,8 +503,12 @@ namespace CadToRevit.Services
             return lenAFt >= lenBFt ? aMm : bMm;
         }
 
+        /// <summary>
+        /// 判断两线端点是否在给定容差内接触。
+        /// </summary>
         private static bool HasEndpointTouch(Line a, Line b, double tol)
         {
+            // 端点距离在容差内，视为可连接。
             XYZ[] pa = { a.GetEndPoint(0), a.GetEndPoint(1) };
             XYZ[] pb = { b.GetEndPoint(0), b.GetEndPoint(1) };
             foreach (XYZ p in pa)
@@ -464,8 +525,12 @@ namespace CadToRevit.Services
             return false;
         }
 
+        /// <summary>
+        /// 判断两条线在二维平面内是否近似共线。
+        /// </summary>
         private static bool IsCollinear2D(Line a, Line b, double tol)
         {
+            // 基于 2D 法向距离判断两线是否近似共线。
             XYZ ap0 = a.GetEndPoint(0);
             XYZ ap1 = a.GetEndPoint(1);
             XYZ bp0 = b.GetEndPoint(0);
@@ -475,8 +540,12 @@ namespace CadToRevit.Services
             return dist <= tol;
         }
 
+        /// <summary>
+        /// 将两条共线且可连接的线段合并为一条新线段。
+        /// </summary>
         private static Line MergeTwoLines2D(Line a, Line b)
         {
+            // 按投影范围取最小/最大端，生成合并后的中心线。
             XYZ p0 = a.GetEndPoint(0);
             XYZ p1 = a.GetEndPoint(1);
             XYZ u = Normalize(p1 - p0);
@@ -507,15 +576,23 @@ namespace CadToRevit.Services
             return Line.CreateBound(c0, c1);
         }
 
+        /// <summary>
+        /// 在给定方向上根据投影值反算三维点坐标。
+        /// </summary>
         private static XYZ PointAtProjection(XYZ anchor, XYZ u, double targetProj)
         {
+            // 在方向向量 u 上，根据目标投影值反算点坐标。
             double anchorProj = Dot(anchor, u);
             double d = targetProj - anchorProj;
             return anchor + u.Multiply(d);
         }
 
+        /// <summary>
+        /// 向量归一化。
+        /// </summary>
         private static XYZ Normalize(XYZ v)
         {
+            // 向量归一化；零向量回退到 X 正方向，避免数值异常。
             double len = Math.Sqrt((v.X * v.X) + (v.Y * v.Y) + (v.Z * v.Z));
             if (len < 1e-9)
             {
@@ -525,8 +602,12 @@ namespace CadToRevit.Services
             return new XYZ(v.X / len, v.Y / len, v.Z / len);
         }
 
+        /// <summary>
+        /// 计算两个向量的点积。
+        /// </summary>
         private static double Dot(XYZ a, XYZ b)
         {
+            // 点积：用于投影与夹角计算。
             return (a.X * b.X) + (a.Y * b.Y) + (a.Z * b.Z);
         }
     }

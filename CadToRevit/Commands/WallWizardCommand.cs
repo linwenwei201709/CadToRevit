@@ -22,10 +22,16 @@ using CadToRevit.UI;
 namespace CadToRevit.Commands
 {
     [Transaction(TransactionMode.Manual)]
+    /// <summary>
+    /// M9-3 主命令：驱动向导交互、识别分析、元素创建和统计输出。
+    /// </summary>
     public class WallWizardCommand : IExternalCommand
     {
         private const double DefaultWallHeightMm = 3000.0;
 
+        /// <summary>
+        /// Revit 外部命令执行入口。
+        /// </summary>
         public Result Execute(
             ExternalCommandData commandData,
             ref string message,
@@ -220,6 +226,9 @@ namespace CadToRevit.Commands
             }
         }
 
+        /// <summary>
+        /// 按映射行批量创建墙、柱、门、窗，并执行可选 Join。
+        /// </summary>
         private static void CreateElementsByMapRows(
             Document doc,
             CadDataset scaled,
@@ -513,6 +522,9 @@ namespace CadToRevit.Commands
             }
         }
 
+        /// <summary>
+        /// 根据中心线候选创建墙元素，并写入高度/底偏移等参数。
+        /// </summary>
         private static void CreateWallsFromCenterlines(
             Document doc,
             List<WallCenterlineCandidate> centerlines,
@@ -570,6 +582,9 @@ namespace CadToRevit.Commands
             }
         }
 
+        /// <summary>
+        /// 解析墙候选的来源图层名（用于日志定位）。
+        /// </summary>
         private static string ResolveSourceRawLayer(WallCenterlineCandidate candidate, string fallbackLayer)
         {
             if (candidate != null)
@@ -588,6 +603,9 @@ namespace CadToRevit.Commands
             return string.IsNullOrWhiteSpace(fallbackLayer) ? "(unknown)" : fallbackLayer;
         }
 
+        /// <summary>
+        /// 将参数映射批量应用到创建元素上。
+        /// </summary>
         private static void ApplyParameterMappings(
             List<Element> elements,
             List<ParameterMapping> mappings,
@@ -635,6 +653,9 @@ namespace CadToRevit.Commands
             }
         }
 
+        /// <summary>
+        /// 按参数存储类型写入映射值。
+        /// </summary>
         private static void SetParameterValue(
             Parameter parameter,
             ParameterMapping mapping,
@@ -688,6 +709,9 @@ namespace CadToRevit.Commands
             }
         }
 
+        /// <summary>
+        /// 解析墙类型；未命中时回退到首个可用类型。
+        /// </summary>
         private static WallType ResolveWallType(Dictionary<string, WallType> typeByName, string typeName)
         {
             if (!string.IsNullOrWhiteSpace(typeName))
@@ -702,6 +726,9 @@ namespace CadToRevit.Commands
             return typeByName.Count > 0 ? typeByName.Values.First() : null;
         }
 
+        /// <summary>
+        /// 根据名称解析门族符号。
+        /// </summary>
         private static FamilySymbol ResolveDoorSymbol(Dictionary<string, FamilySymbol> symbolByName, string typeName)
         {
             if (!string.IsNullOrWhiteSpace(typeName))
@@ -716,6 +743,9 @@ namespace CadToRevit.Commands
             return symbolByName.Count > 0 ? symbolByName.Values.First() : null;
         }
 
+        /// <summary>
+        /// 根据名称解析窗族符号。
+        /// </summary>
         private static FamilySymbol ResolveWindowSymbol(Dictionary<string, FamilySymbol> symbolByName, string typeName)
         {
             if (!string.IsNullOrWhiteSpace(typeName))
@@ -730,6 +760,9 @@ namespace CadToRevit.Commands
             return symbolByName.Count > 0 ? symbolByName.Values.First() : null;
         }
 
+        /// <summary>
+        /// 构建当前映射行的垂直参数（图层设置优先，全局设置兜底）。
+        /// </summary>
         private static VerticalDimensionSettings BuildVerticalByMapRow(MapRow mapRow, VerticalDimensionSettings fallback)
         {
             VerticalDimensionSettings global = fallback ?? new VerticalDimensionSettings();
@@ -748,6 +781,9 @@ namespace CadToRevit.Commands
             };
         }
 
+        /// <summary>
+        /// 获取门创建所需宿主墙集合。
+        /// </summary>
         private static List<Wall> GetHostWallsForDoor(Document doc, List<Wall> createdWalls)
         {
             List<Wall> all = new FilteredElementCollector(doc)
@@ -771,6 +807,9 @@ namespace CadToRevit.Commands
             return all;
         }
 
+        /// <summary>
+        /// 对映射行按“图层+类别”去重。
+        /// </summary>
         private static List<MapRow> DeduplicateMapRows(IEnumerable<MapRow> source)
         {
             List<MapRow> result = new List<MapRow>();
@@ -797,6 +836,9 @@ namespace CadToRevit.Commands
             return result;
         }
 
+        /// <summary>
+        /// 构建分析上下文：CAD 线段、单位缩放和候选图层评分。
+        /// </summary>
         private static void BuildAnalyzeContext(
             Document doc,
             ImportInstance importInstance,
@@ -812,6 +854,9 @@ namespace CadToRevit.Commands
             candidates = WallLayerScoringService.Score(scaled);
         }
 
+        /// <summary>
+        /// 组合并排序图层候选列表。
+        /// </summary>
         private static List<string> BuildLayerOptions(List<WallLayerCandidate> candidates, CadDataset scaled)
         {
             HashSet<string> set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -837,6 +882,9 @@ namespace CadToRevit.Commands
             return set.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
+        /// <summary>
+        /// 解析门期望宽度（优先设置值，回退映射值）。
+        /// </summary>
         private static double? ResolveDoorExpectedWidthMm(MapRow mapRow)
         {
             if (mapRow == null)
@@ -857,6 +905,9 @@ namespace CadToRevit.Commands
             return null;
         }
 
+        /// <summary>
+        /// 合并多行墙识别统计结果。
+        /// </summary>
         private static WallRecognitionResult MergeResults(List<WallRecognitionResult> details)
         {
             WallRecognitionResult result = new WallRecognitionResult();
@@ -886,6 +937,9 @@ namespace CadToRevit.Commands
             return result;
         }
 
+        /// <summary>
+        /// 获取当前文档所有 CAD 导入实例。
+        /// </summary>
         private static List<ImportInstance> GetAllImportInstances(Document doc)
         {
             return new FilteredElementCollector(doc)
@@ -894,6 +948,9 @@ namespace CadToRevit.Commands
                 .ToList();
         }
 
+        /// <summary>
+        /// 获取当前文档楼层列表（按标高排序）。
+        /// </summary>
         private static List<Level> GetAllLevels(Document doc)
         {
             return new FilteredElementCollector(doc)
@@ -903,6 +960,9 @@ namespace CadToRevit.Commands
                 .ToList();
         }
 
+        /// <summary>
+        /// 获取基础墙类型列表。
+        /// </summary>
         private static List<WallType> GetBasicWallTypes(Document doc)
         {
             return new FilteredElementCollector(doc)
@@ -913,6 +973,9 @@ namespace CadToRevit.Commands
                 .ToList();
         }
 
+        /// <summary>
+        /// 获取指定类别族类型名称列表。
+        /// </summary>
         private static List<string> GetFamilySymbolTypeNames(Document doc, BuiltInCategory category)
         {
             return new FilteredElementCollector(doc)
@@ -926,6 +989,9 @@ namespace CadToRevit.Commands
                 .ToList();
         }
 
+        /// <summary>
+        /// 构建墙参数可映射选项集合。
+        /// </summary>
         private static List<ParameterOption> BuildWallParameterOptions(Document doc, List<WallType> wallTypes)
         {
             Dictionary<string, ParameterOption> dict = new Dictionary<string, ParameterOption>(StringComparer.OrdinalIgnoreCase);
@@ -959,6 +1025,9 @@ namespace CadToRevit.Commands
                 .ToList();
         }
 
+        /// <summary>
+        /// 收集可写参数并加入参数选项字典。
+        /// </summary>
         private static void AddWritableParameters(
             Dictionary<string, ParameterOption> dict,
             ParameterSet parameters)
@@ -998,6 +1067,9 @@ namespace CadToRevit.Commands
             }
         }
 
+        /// <summary>
+        /// 为常用参数补充兜底选项。
+        /// </summary>
         private static void EnsureFallback(
             Dictionary<string, ParameterOption> dict,
             string name,
@@ -1017,6 +1089,9 @@ namespace CadToRevit.Commands
             };
         }
 
+        /// <summary>
+        /// 解析默认楼层（活动视图优先，首层兜底）。
+        /// </summary>
         private static ElementId ResolveDefaultLevelId(Document doc, List<Level> levels)
         {
             View activeView = doc.ActiveView;
@@ -1029,6 +1104,9 @@ namespace CadToRevit.Commands
             return level != null ? level.Id : ElementId.InvalidElementId;
         }
 
+        /// <summary>
+        /// 从当前选择集中获取 CAD 导入实例。
+        /// </summary>
         private static ImportInstance GetSelectedImportInstance(UIDocument uiDoc)
         {
             ICollection<ElementId> selectedIds = uiDoc.Selection.GetElementIds();

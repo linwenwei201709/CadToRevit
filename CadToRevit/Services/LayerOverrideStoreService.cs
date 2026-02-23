@@ -10,6 +10,9 @@ using CadToRevit.Services.Diagnostics;
 
 namespace CadToRevit.Services
 {
+    /// <summary>
+    /// 图层覆盖存储数据模型：包含按图层覆盖与按类别默认两部分。
+    /// </summary>
     public sealed class LayerOverrideStoreData
     {
         public Dictionary<string, AdvancedSettingsRow> LayerOverrides { get; set; } =
@@ -21,8 +24,14 @@ namespace CadToRevit.Services
         public string LoadSource { get; set; }
     }
 
+    /// <summary>
+    /// 图层覆盖持久化服务：负责 RVT、AppData、导入导出的读写与迁移。
+    /// </summary>
     public static class LayerOverrideStoreService
     {
+        /// <summary>
+        /// 加载覆盖配置（优先 RVT，其次 AppData，再尝试旧版迁移）。
+        /// </summary>
         public static LayerOverrideStoreData Load(Document doc = null)
         {
             LayerOverrideStoreData data = TryLoadFromRvt(doc);
@@ -50,12 +59,18 @@ namespace CadToRevit.Services
             return CreateEmpty("None");
         }
 
+        /// <summary>
+        /// 将当前映射行保存为覆盖配置。
+        /// </summary>
         public static void Save(Document doc, IEnumerable<MapRow> rows)
         {
             LayerOverrideStoreData data = BuildFromRows(rows);
             SaveData(doc, data);
         }
 
+        /// <summary>
+        /// 导出覆盖配置为 JSON 文件。
+        /// </summary>
         public static bool ExportProfile(string filePath, IEnumerable<MapRow> rows)
         {
             if (string.IsNullOrWhiteSpace(filePath))
@@ -81,6 +96,9 @@ namespace CadToRevit.Services
             }
         }
 
+        /// <summary>
+        /// 从 JSON 文件导入完整覆盖配置（图层覆盖 + 类别默认）。
+        /// </summary>
         public static LayerOverrideStoreData ImportProfileFull(string filePath)
         {
             if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
@@ -93,11 +111,17 @@ namespace CadToRevit.Services
             return data;
         }
 
+        /// <summary>
+        /// 从 JSON 文件导入图层覆盖字典。
+        /// </summary>
         public static Dictionary<string, AdvancedSettingsRow> ImportProfile(string filePath)
         {
             return ImportProfileFull(filePath).LayerOverrides;
         }
 
+        /// <summary>
+        /// 从映射行构建可持久化覆盖数据。
+        /// </summary>
         private static LayerOverrideStoreData BuildFromRows(IEnumerable<MapRow> rows)
         {
             LayerOverrideStoreData data = CreateEmpty("Build");
@@ -128,6 +152,9 @@ namespace CadToRevit.Services
             return data;
         }
 
+        /// <summary>
+        /// 保存数据到 RVT 与 AppData。
+        /// </summary>
         private static void SaveData(Document doc, LayerOverrideStoreData data)
         {
             string payload = Serialize(data);
@@ -135,6 +162,9 @@ namespace CadToRevit.Services
             WriteToPath(GetStorePath(), data);
         }
 
+        /// <summary>
+        /// 尝试从 RVT 项目存储读取覆盖配置。
+        /// </summary>
         private static LayerOverrideStoreData TryLoadFromRvt(Document doc)
         {
             if (doc == null)
@@ -159,6 +189,9 @@ namespace CadToRevit.Services
             }
         }
 
+        /// <summary>
+        /// 尝试从指定路径读取覆盖配置。
+        /// </summary>
         private static LayerOverrideStoreData TryLoadFromPath(string path)
         {
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
@@ -181,6 +214,9 @@ namespace CadToRevit.Services
             }
         }
 
+        /// <summary>
+        /// 将覆盖配置写入指定路径文件。
+        /// </summary>
         private static void WriteToPath(string path, LayerOverrideStoreData data)
         {
             string dir = Path.GetDirectoryName(path);
@@ -196,6 +232,9 @@ namespace CadToRevit.Services
             }
         }
 
+        /// <summary>
+        /// 将序列化内容写入 RVT（必要时开启事务）。
+        /// </summary>
         private static void TryWriteToRvt(Document doc, string payload)
         {
             if (doc == null)
@@ -225,6 +264,9 @@ namespace CadToRevit.Services
             }
         }
 
+        /// <summary>
+        /// 将覆盖数据序列化为 JSON 字符串。
+        /// </summary>
         private static string Serialize(LayerOverrideStoreData data)
         {
             using (MemoryStream ms = new MemoryStream())
@@ -239,6 +281,9 @@ namespace CadToRevit.Services
             }
         }
 
+        /// <summary>
+        /// 将 JSON 字符串反序列化为覆盖数据。
+        /// </summary>
         private static LayerOverrideStoreData Deserialize(string json)
         {
             if (string.IsNullOrWhiteSpace(json))
@@ -254,6 +299,9 @@ namespace CadToRevit.Services
             }
         }
 
+        /// <summary>
+        /// 运行时数据转换为 DTO。
+        /// </summary>
         private static LayerOverrideStoreDto ToDto(LayerOverrideStoreData data)
         {
             LayerOverrideStoreDto dto = new LayerOverrideStoreDto
@@ -287,6 +335,9 @@ namespace CadToRevit.Services
             return dto;
         }
 
+        /// <summary>
+        /// DTO 转回运行时数据。
+        /// </summary>
         private static LayerOverrideStoreData FromDto(LayerOverrideStoreDto dto)
         {
             LayerOverrideStoreData data = CreateEmpty("Dto");
@@ -320,6 +371,9 @@ namespace CadToRevit.Services
             return data;
         }
 
+        /// <summary>
+        /// 构建类别默认 DTO 条目。
+        /// </summary>
         private static CategoryDefaultEntryDto ToCategoryDefault(MapCategory category, AdvancedSettingsRow settings)
         {
             return new CategoryDefaultEntryDto
@@ -363,6 +417,9 @@ namespace CadToRevit.Services
             };
         }
 
+        /// <summary>
+        /// 构建图层覆盖 DTO 条目。
+        /// </summary>
         private static LayerOverrideEntryDto ToEntry(string layer, AdvancedSettingsRow settings)
         {
             return new LayerOverrideEntryDto
@@ -406,6 +463,9 @@ namespace CadToRevit.Services
             };
         }
 
+        /// <summary>
+        /// 参数映射列表转换为 DTO 列表。
+        /// </summary>
         private static List<ParameterMappingDto> ToMappings(List<ParameterMapping> source)
         {
             return (source ?? new List<ParameterMapping>())
@@ -419,6 +479,9 @@ namespace CadToRevit.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// 图层覆盖 DTO 转高级设置对象。
+        /// </summary>
         private static AdvancedSettingsRow ToAdvancedSettings(LayerOverrideEntryDto item)
         {
             AdvancedSettingsRow settings = new AdvancedSettingsRow
@@ -480,6 +543,9 @@ namespace CadToRevit.Services
             return settings;
         }
 
+        /// <summary>
+        /// 类别默认 DTO 转高级设置对象。
+        /// </summary>
         private static AdvancedSettingsRow ToAdvancedSettings(CategoryDefaultEntryDto item)
         {
             return ToAdvancedSettings(new LayerOverrideEntryDto
@@ -522,6 +588,9 @@ namespace CadToRevit.Services
             });
         }
 
+        /// <summary>
+        /// 判断覆盖数据是否包含有效内容。
+        /// </summary>
         private static bool HasAnyData(LayerOverrideStoreData data)
         {
             return data != null &&
@@ -529,6 +598,9 @@ namespace CadToRevit.Services
                     (data.CategoryDefaults != null && data.CategoryDefaults.Count > 0));
         }
 
+        /// <summary>
+        /// 创建空覆盖数据对象。
+        /// </summary>
         private static LayerOverrideStoreData CreateEmpty(string source)
         {
             return new LayerOverrideStoreData
@@ -539,12 +611,18 @@ namespace CadToRevit.Services
             };
         }
 
+        /// <summary>
+        /// 获取 AppData 持久化文件路径。
+        /// </summary>
         private static string GetStorePath()
         {
             string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             return Path.Combine(appData, "CadToRevit", "HelixWizard", "Overrides", "layer_overrides.json");
         }
 
+        /// <summary>
+        /// 尝试迁移旧版覆盖文件到新结构。
+        /// </summary>
         private static LayerOverrideStoreData TryMigrateLegacyOverrides()
         {
             string[] legacyCandidates = ResolveLegacyCandidates();
@@ -580,6 +658,9 @@ namespace CadToRevit.Services
             return CreateEmpty("NoLegacy");
         }
 
+        /// <summary>
+        /// 旧版覆盖结构转换为新运行时结构。
+        /// </summary>
         private static LayerOverrideStoreData ConvertLegacy(LegacyLayerOverrideConfig legacy)
         {
             LayerOverrideStoreData data = CreateEmpty("Legacy");
@@ -603,6 +684,9 @@ namespace CadToRevit.Services
             return data;
         }
 
+        /// <summary>
+        /// 解析旧版覆盖文件候选路径列表。
+        /// </summary>
         private static string[] ResolveLegacyCandidates()
         {
             string dllDir = null;
@@ -623,6 +707,9 @@ namespace CadToRevit.Services
             };
         }
 
+        /// <summary>
+        /// 深拷贝高级设置对象，避免引用共享。
+        /// </summary>
         private static AdvancedSettingsRow CloneSettings(AdvancedSettingsRow source)
         {
             AdvancedSettingsRow target = new AdvancedSettingsRow();

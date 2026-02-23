@@ -7,6 +7,9 @@ using CadToRevit.Services.Config;
 
 namespace CadToRevit.Services.Topology
 {
+    /// <summary>
+    /// 拓扑修复结果：包含修复后的中心线和各步骤统计值。
+    /// </summary>
     public sealed class WallTopologyRefineResult
     {
         public List<WallCenterlineCandidate> Centerlines { get; set; } = new List<WallCenterlineCandidate>();
@@ -22,8 +25,14 @@ namespace CadToRevit.Services.Topology
         public int CollinearMergedCount { get; set; }
     }
 
+    /// <summary>
+    /// 墙中心线拓扑修复器：执行聚类、延伸、去重、合并等处理。
+    /// </summary>
     public static class WallTopologyRefiner
     {
+        /// <summary>
+        /// 拓扑修复总入口。
+        /// </summary>
         public static WallTopologyRefineResult Refine(
             List<WallCenterlineCandidate> input,
             WallRecognitionConfigDerived cfg)
@@ -72,6 +81,9 @@ namespace CadToRevit.Services.Topology
             return result;
         }
 
+        /// <summary>
+        /// 克隆候选，避免直接修改输入对象。
+        /// </summary>
         private static WallCenterlineCandidate CloneWithLine(WallCenterlineCandidate source)
         {
             return new WallCenterlineCandidate
@@ -84,6 +96,9 @@ namespace CadToRevit.Services.Topology
             };
         }
 
+        /// <summary>
+        /// 统一线段方向，减少后续比较的不一致性。
+        /// </summary>
         private static void NormalizeDirections(List<WallCenterlineCandidate> lines)
         {
             for (int i = 0; i < lines.Count; i++)
@@ -99,6 +114,9 @@ namespace CadToRevit.Services.Topology
             }
         }
 
+        /// <summary>
+        /// 将接近正交方向的线段吸附到 0/90/180/270 度。
+        /// </summary>
         private static int OrthogonalSnap(List<WallCenterlineCandidate> lines, double angleSnapDeg)
         {
             int changed = 0;
@@ -131,6 +149,9 @@ namespace CadToRevit.Services.Topology
             return changed;
         }
 
+        /// <summary>
+        /// 对近邻端点做聚类并移动到聚类中心。
+        /// </summary>
         private static int ClusterEndpoints(List<WallCenterlineCandidate> lines, double tolFt, WallRecognitionConfigDerived cfg)
         {
             List<EndpointRef> endpoints = new List<EndpointRef>();
@@ -207,6 +228,9 @@ namespace CadToRevit.Services.Topology
             return movedCount;
         }
 
+        /// <summary>
+        /// 将可延伸的端点延伸到交点位置。
+        /// </summary>
         private static int ExtendToIntersections(List<WallCenterlineCandidate> lines, double tolFt, WallRecognitionConfigDerived cfg)
         {
             int moved = 0;
@@ -230,6 +254,9 @@ namespace CadToRevit.Services.Topology
             return moved;
         }
 
+        /// <summary>
+        /// 将离目标点最近的一个端点移动到目标位置。
+        /// </summary>
         private static int MoveClosestEndpointToPoint(
             List<WallCenterlineCandidate> lines,
             int lineIndex,
@@ -271,6 +298,9 @@ namespace CadToRevit.Services.Topology
             return 1;
         }
 
+        /// <summary>
+        /// 判断连接宽度是否满足连接修复阈值约束。
+        /// </summary>
         private static bool IsJunctureWidthAllowed(double widthFt, WallRecognitionConfigDerived cfg)
         {
             if (cfg == null)
@@ -301,6 +331,9 @@ namespace CadToRevit.Services.Topology
             return true;
         }
 
+        /// <summary>
+        /// 对近邻共线线段执行端点延伸。
+        /// </summary>
         private static int ExtendCollinearToNearby(List<WallCenterlineCandidate> lines, WallRecognitionConfigDerived cfg)
         {
             if (lines == null || lines.Count <= 1 || cfg == null)
@@ -324,6 +357,9 @@ namespace CadToRevit.Services.Topology
             return moved;
         }
 
+        /// <summary>
+        /// 尝试把指定端点沿射线方向延伸到附近共线目标。
+        /// </summary>
         private static int ExtendEndpointToNearby(
             List<WallCenterlineCandidate> lines,
             int lineIndex,
@@ -427,6 +463,9 @@ namespace CadToRevit.Services.Topology
             return 1;
         }
 
+        /// <summary>
+        /// 判断两个端点是否应归为同一聚类。
+        /// </summary>
         private static bool ShouldClusterTogether(EndpointRef a, EndpointRef b, WallRecognitionConfigDerived cfg)
         {
             if (cfg == null || !cfg.TopologyUseDirectionalClustering)
@@ -444,6 +483,9 @@ namespace CadToRevit.Services.Topology
             return IsThicknessCompatible(a.ThicknessFt, b.ThicknessFt, cfg.WallThicknessTolFt);
         }
 
+        /// <summary>
+        /// 判断两条墙中心线厚度是否兼容。
+        /// </summary>
         private static bool IsThicknessCompatible(double aFt, double bFt, double tolFt)
         {
             if (aFt <= 1e-9 || bFt <= 1e-9 || tolFt <= 1e-9)
@@ -454,6 +496,9 @@ namespace CadToRevit.Services.Topology
             return Math.Abs(aFt - bFt) <= tolFt;
         }
 
+        /// <summary>
+        /// 计算点到无限直线（2D）的法向距离。
+        /// </summary>
         private static double DistancePointToInfiniteLine2D(XYZ point, Line line)
         {
             XYZ a = line.GetEndPoint(0);
@@ -463,6 +508,9 @@ namespace CadToRevit.Services.Topology
             return Math.Abs(Cross2D(v, d));
         }
 
+        /// <summary>
+        /// 墙厚（毫米）转英尺。
+        /// </summary>
         private static double ToThicknessFt(double thicknessMm)
         {
             if (thicknessMm <= 0)
@@ -473,6 +521,9 @@ namespace CadToRevit.Services.Topology
             return UnitUtils.ConvertToInternalUnits(thicknessMm, UnitTypeId.Millimeters);
         }
 
+        /// <summary>
+        /// 合并可连接的共线中心线段。
+        /// </summary>
         private static int MergeCollinear(List<WallCenterlineCandidate> lines, double endpointTolFt, double parallelAngleTolDeg)
         {
             if (lines == null || lines.Count <= 1)
@@ -535,6 +586,9 @@ namespace CadToRevit.Services.Topology
             return mergedCount;
         }
 
+        /// <summary>
+        /// 判断两线在二维平面内是否近似共线。
+        /// </summary>
         private static bool IsCollinear2D(Line a, Line b, double tol)
         {
             XYZ ap0 = a.GetEndPoint(0);
@@ -546,6 +600,9 @@ namespace CadToRevit.Services.Topology
             return dist <= tol;
         }
 
+        /// <summary>
+        /// 判断两线端点是否在容差内可接触。
+        /// </summary>
         private static bool HasEndpointTouch(Line a, Line b, double tol)
         {
             XYZ[] pa = { a.GetEndPoint(0), a.GetEndPoint(1) };
@@ -564,6 +621,9 @@ namespace CadToRevit.Services.Topology
             return false;
         }
 
+        /// <summary>
+        /// 将两条可合并线段合并为一条线。
+        /// </summary>
         private static Line MergeTwoLines2D(Line a, Line b)
         {
             XYZ p0 = a.GetEndPoint(0);
@@ -596,6 +656,9 @@ namespace CadToRevit.Services.Topology
             return Line.CreateBound(c0, c1);
         }
 
+        /// <summary>
+        /// 根据投影值反算方向向量上的点。
+        /// </summary>
         private static XYZ PointAtProjection(XYZ anchor, XYZ direction, double targetProj)
         {
             double anchorProj = (anchor.X * direction.X) + (anchor.Y * direction.Y);
@@ -603,6 +666,9 @@ namespace CadToRevit.Services.Topology
             return new XYZ(anchor.X + (direction.X * delta), anchor.Y + (direction.Y * delta), anchor.Z);
         }
 
+        /// <summary>
+        /// 删除重复或近重复线段。
+        /// </summary>
         private static int RemoveDuplicates(List<WallCenterlineCandidate> lines, double tolFt)
         {
             int removed = 0;
@@ -633,6 +699,9 @@ namespace CadToRevit.Services.Topology
             return removed;
         }
 
+        /// <summary>
+        /// 判断两线是否为近重复。
+        /// </summary>
         private static bool AreNearDuplicate(Line a, Line b, double tolFt)
         {
             XYZ a0 = a.GetEndPoint(0);
@@ -643,6 +712,9 @@ namespace CadToRevit.Services.Topology
                    (a0.DistanceTo(b1) <= tolFt && a1.DistanceTo(b0) <= tolFt);
         }
 
+        /// <summary>
+        /// 计算二维线段的交点。
+        /// </summary>
         private static bool TryIntersect2D(Line a, Line b, out XYZ intersection)
         {
             intersection = null;
@@ -662,16 +734,25 @@ namespace CadToRevit.Services.Topology
             return true;
         }
 
+        /// <summary>
+        /// 二维叉积。
+        /// </summary>
         private static double Cross2D(XYZ a, XYZ b)
         {
             return (a.X * b.Y) - (a.Y * b.X);
         }
 
+        /// <summary>
+        /// 二维点积。
+        /// </summary>
         private static double Dot2D(XYZ a, XYZ b)
         {
             return (a.X * b.X) + (a.Y * b.Y);
         }
 
+        /// <summary>
+        /// 计算点集平均点。
+        /// </summary>
         private static XYZ Average(IEnumerable<XYZ> points)
         {
             double x = 0;
@@ -694,6 +775,9 @@ namespace CadToRevit.Services.Topology
             return new XYZ(x / count, y / count, z / count);
         }
 
+        /// <summary>
+        /// 二维向量归一化。
+        /// </summary>
         private static XYZ Normalize2D(XYZ vector)
         {
             double len = Math.Sqrt((vector.X * vector.X) + (vector.Y * vector.Y));
@@ -705,6 +789,9 @@ namespace CadToRevit.Services.Topology
             return new XYZ(vector.X / len, vector.Y / len, 0);
         }
 
+        /// <summary>
+        /// 将角度归一化到 [-PI, PI]。
+        /// </summary>
         private static double NormalizeAngle(double rad)
         {
             while (rad > Math.PI)

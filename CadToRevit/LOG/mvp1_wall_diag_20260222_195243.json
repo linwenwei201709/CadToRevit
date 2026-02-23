@@ -1,0 +1,14 @@
+﻿{
+  "unit": "Feet",
+  "scaleToFeet": 1.00000000,
+  "selectedLayers": ["E-B-FURR", "E-B-GLAZ", "E-B-CORE", "E-C-HEAD"],
+  "centerlineCount": 53,
+  "mergedWalls": 53,
+  "refinedWalls": 53,
+  "clusteredEndpointCount": 0,
+  "extendedEndpointCount": 3,
+  "duplicateRemovedCount": 0,
+  "offAxisSnappedCount": 0,
+  "createdWallCount": 53,
+  "failureReasons": ["Skipped duplicate row: E-B-FURR [Walls]", "Skipped duplicate row: E-B-GLAZ [Walls]", "Skipped duplicate row: E-B-CORE [Walls]"]
+}

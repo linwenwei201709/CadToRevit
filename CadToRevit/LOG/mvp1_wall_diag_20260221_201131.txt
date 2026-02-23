@@ -1,0 +1,18 @@
+﻿Unit: Feet
+ScaleToFeet: 1.00000000
+SelectedLayers: WALL
+CenterlineCount: 36
+MergedWalls: 36
+RefinedWalls: 36
+ClusteredEndpointCount: 0
+ExtendedEndpointCount: 0
+DuplicateRemovedCount: 0
+OffAxisSnappedCount: 0
+CreatedWallCount: 36
+FailureReasons: 
+
+Candidates:
+WALL => score=83.00, seg=36
+DOOR => score=15.00, seg=11
+WINDOW => score=15.00, seg=18
+GRID => score=15.00, seg=10

@@ -1,0 +1,14 @@
+﻿{
+  "unit": "Feet",
+  "scaleToFeet": 1.00000000,
+  "selectedLayers": ["E-B-FURR", "E-B-GLAZ", "E-F-DOOR"],
+  "centerlineCount": 242,
+  "mergedWalls": 242,
+  "refinedWalls": 242,
+  "clusteredEndpointCount": 0,
+  "extendedEndpointCount": 192,
+  "duplicateRemovedCount": 0,
+  "offAxisSnappedCount": 0,
+  "createdWallCount": 260,
+  "failureReasons": ["Door: Nearest wall too far: 5748.4 mm.", "Door: Nearest wall too far: 5696.5 mm.", "Door: Nearest wall too far: 4051.3 mm.", "Door: Nearest wall too far: 6712.0 mm.", "Door: Nearest wall too far: 8439.2 mm.", "Door: Nearest wall too far: 7175.5 mm.", "Door: Nearest wall too far: 4968.0 mm.", "Door: Nearest wall too far: 5101.8 mm."]
+}

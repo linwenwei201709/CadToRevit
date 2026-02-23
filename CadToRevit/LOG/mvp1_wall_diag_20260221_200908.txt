@@ -1,0 +1,40 @@
+﻿Unit: Feet
+ScaleToFeet: 1.00000000
+SelectedLayers: E-F-TERR, E-S-COLM
+CenterlineCount: 636
+MergedWalls: 636
+RefinedWalls: 636
+ClusteredEndpointCount: 46
+ExtendedEndpointCount: 2885
+DuplicateRemovedCount: 0
+OffAxisSnappedCount: 0
+CreatedWallCount: 636
+FailureReasons: 
+
+Candidates:
+E-F-TERR => score=72.85, seg=303
+E-S-COLM => score=72.49, seg=374
+CPU => score=70.24, seg=1404
+E-B-SHEL => score=61.47, seg=174
+E-B-MULL => score=60.97, seg=672
+E-B-FURR => score=58.53, seg=472
+FURNITURE => score=57.16, seg=566
+0 => score=56.46, seg=40
+E-F-STAIR => score=55.22, seg=241
+E-B-GLAZ => score=55.03, seg=199
+PHONES => score=53.69, seg=1683
+E-B-CORE => score=53.11, seg=336
+E-F-DOOR => score=52.24, seg=210
+RMNUM => score=50.68, seg=396
+CHAIRS => score=47.81, seg=1188
+PANELS_201 => score=47.32, seg=3218
+E-C-HEAD => score=41.15, seg=96
+E-F-PLMB => score=30.00, seg=4
+PRINTER_ISLAND => score=30.00, seg=8
+E-F-CASE => score=27.19, seg=16
+IDOORE => score=27.00, seg=20
+E-B-ELEV => score=27.00, seg=20
+E-F-SILL => score=26.25, seg=4
+FILE_CABINETS => score=23.57, seg=14
+IWALLE => score=20.00, seg=2
+A-DOOR-TRIM-3D => score=15.00, seg=2

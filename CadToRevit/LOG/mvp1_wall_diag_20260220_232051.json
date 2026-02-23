@@ -1,0 +1,14 @@
+﻿{
+  "unit": "Feet",
+  "scaleToFeet": 1.00000000,
+  "selectedLayers": ["E-B-CORE"],
+  "centerlineCount": 144,
+  "mergedWalls": 145,
+  "refinedWalls": 144,
+  "clusteredEndpointCount": 0,
+  "extendedEndpointCount": 771,
+  "duplicateRemovedCount": 0,
+  "offAxisSnappedCount": 0,
+  "createdWallCount": 144,
+  "failureReasons": []
+}

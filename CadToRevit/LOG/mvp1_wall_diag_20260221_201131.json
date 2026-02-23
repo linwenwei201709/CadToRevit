@@ -1,0 +1,14 @@
+﻿{
+  "unit": "Feet",
+  "scaleToFeet": 1.00000000,
+  "selectedLayers": ["WALL"],
+  "centerlineCount": 36,
+  "mergedWalls": 36,
+  "refinedWalls": 36,
+  "clusteredEndpointCount": 0,
+  "extendedEndpointCount": 0,
+  "duplicateRemovedCount": 0,
+  "offAxisSnappedCount": 0,
+  "createdWallCount": 36,
+  "failureReasons": []
+}

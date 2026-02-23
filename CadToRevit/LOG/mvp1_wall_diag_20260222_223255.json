@@ -1,0 +1,14 @@
+﻿{
+  "unit": "Feet",
+  "scaleToFeet": 1.00000000,
+  "selectedLayers": ["E-B-FURR", "E-B-GLAZ", "E-B-CORE", "E-C-HEAD", "PANELS_201", "E-F-DOOR"],
+  "centerlineCount": 0,
+  "mergedWalls": 0,
+  "refinedWalls": 0,
+  "clusteredEndpointCount": 0,
+  "extendedEndpointCount": 0,
+  "duplicateRemovedCount": 0,
+  "offAxisSnappedCount": 0,
+  "createdWallCount": 41,
+  "failureReasons": ["Skipped duplicate row: E-B-FURR [Walls]", "Skipped duplicate row: E-B-GLAZ [Walls]", "Skipped duplicate row: E-B-CORE [Walls]", "Skipped duplicate row: E-C-HEAD [Walls]", "Skipped duplicate row: PANELS_201 [Walls]"]
+}
